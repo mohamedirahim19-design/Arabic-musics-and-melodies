@@ -1,0 +1,111 @@
+// Audio Engine Variables
+let currentAudio = new Audio();
+let isPlaying = false;
+
+const playBtn = document.getElementById('main-play-btn');
+const progress = document.getElementById('progress');
+const pTitle = document.getElementById('p-title');
+const pArtist = document.getElementById('p-artist');
+
+// 1. Audio Player Functionality
+function playTrack(title, artist, src) {
+    if (currentAudio.src !== src) {
+        currentAudio.src = src;
+        pTitle.innerText = title;
+        pArtist.innerText = artist;
+    }
+    
+    togglePlay();
+}
+
+function togglePlay() {
+    if (isPlaying) {
+        currentAudio.pause();
+        playBtn.classList.replace('fa-pause', 'fa-play');
+    } else {
+        currentAudio.play();
+        playBtn.classList.replace('fa-play', 'fa-pause');
+    }
+    isPlaying = !isPlaying;
+}
+
+playBtn.addEventListener('click', togglePlay);
+
+currentAudio.addEventListener('timeupdate', () => {
+    const percentage = (currentAudio.currentTime / currentAudio.duration) * 100;
+    progress.style.width = percentage + '%';
+});
+
+// 2. Animated Music Visualizer (Simulated)
+const canvas = document.getElementById('visualizer');
+const ctx = canvas.getContext('2d');
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let bars = [];
+const barCount = 60;
+
+for (let i = 0; i < barCount; i++) {
+    bars.push({
+        x: (canvas.width / barCount) * i,
+        width: canvas.width / barCount - 2,
+        height: Math.random() * 200,
+        speed: Math.random() * 2 + 1
+    });
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(212, 175, 55, 0.2)'; // Gold with opacity
+
+    bars.forEach(bar => {
+        if (isPlaying) {
+            bar.height += bar.speed;
+            if (bar.height > 300 || bar.height < 50) bar.speed *= -1;
+        }
+        ctx.fillRect(bar.x, canvas.height - bar.height, bar.width, bar.height);
+    });
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+
+// 3. Smooth Scroll
+function scrollToSection(id) {
+    document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+}
+
+// 4. Reveal Animations on Scroll
+const observerOptions = {
+    threshold: 0.1
+};
+
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+        }
+    });
+}, observerOptions);
+
+document.querySelectorAll('.cat-card, .price-box, .artist-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(30px)';
+    el.style.transition = 'all 0.6s ease-out';
+    observer.observe(el);
+});
+
+// 5. Form Handling
+document.getElementById('subscribe-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    alert('Welcome to the Maqam family! Exclusive tracks coming your way.');
+});
+
+// Resize handler
+window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
